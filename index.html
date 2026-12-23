@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Снежный шар ❄️</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(160deg, #0b2545, #134074, #3b8ea5, #5c4d7d);
+    background-size: 400% 400%;
+    animation: aurora 14s ease infinite;
+    color: #fff;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+  @keyframes aurora {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  body::before {
+    content: "❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆";
+    position: absolute;
+    top: -30px;
+    left: 0;
+    width: 100%;
+    font-size: 26px;
+    color: rgba(255,255,255,0.18);
+    letter-spacing: 45px;
+    animation: snow 20s linear infinite;
+    white-space: nowrap;
+    z-index: 0;
+  }
+  @keyframes snow {
+    0% { transform: translateY(-30px); }
+    100% { transform: translateY(110vh); }
+  }
+
+  .globe {
+    position: relative;
+    z-index: 2;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    cursor: pointer;
+    background: radial-gradient(circle at 30% 25%, #f0fdff 0%, #bde9f5 25%, #7cc6e0 55%, #3a8fb7 85%, #1f5f7a 100%);
+    box-shadow:
+      inset -15px -20px 40px rgba(20, 80, 110, 0.55),
+      inset 15px 20px 40px rgba(255, 255, 255, 0.55),
+      0 25px 60px rgba(0, 0, 0, 0.45),
+      0 0 60px rgba(160, 230, 255, 0.35);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    transition: transform 0.35s ease;
+    animation: float 5s ease-in-out infinite;
+    overflow: hidden;
+  }
+  .globe::before {
+    content: "";
+    position: absolute;
+    top: 12%;
+    left: 20%;
+    width: 35%;
+    height: 22%;
+    background: radial-gradient(ellipse, rgba(255,255,255,0.85), transparent 70%);
+    border-radius: 50%;
+    transform: rotate(-25deg);
+    pointer-events: none;
+  }
+  .globe::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 70% 80%, rgba(255,255,255,0.25), transparent 60%);
+    pointer-events: none;
+  }
+  .globe:hover { transform: scale(1.04); }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .globe h2 {
+    position: relative;
+    z-index: 1;
+    font-size: 26px;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(20, 80, 110, 0.7);
+  }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 26px;
+    padding: 38px 40px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .phrase {
+    font-size: 21px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    color: #eaf9ff;
+    text-shadow: 0 1px 8px rgba(10,50,80,0.6);
+  }
+  .digit {
+    font-size: 68px;
+    font-weight: bold;
+    color: #bde9f5;
+    text-shadow: 0 0 35px rgba(160,230,255,0.9);
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: box-shadow: 0 6px 20px rgba(58,143,183,0.5);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(58,143,183,0.7); }
+
+  .code {
+    font-size: 46px;
+    font-weight: bold;
+    letter-spacing: 10px;
+    color: #eaf9ff;
+    margin: 22px 0;
+    text-shadow: 0 0 30px rgba(160,230,255,0.9);
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="globe" id="startScreen" onclick="start()">
+  <h2>Нажми на снежок ❄️</h2>
+</div>
+<div class="card hidden" id="card">
+  <div class="phrase" id="phrase"></div>
+  <div class="digit" id="digit"></div>
+  <button class="btn" id="nextBtn" onclick="next()">Дальше</button>
+</div>
+
+<script>
+const items = [
+  { text: "Ты для меня лучик солнышка, даже в холодную зиму", digit: 4 },
+  { text: "Этот год я запомню надолго, потому что в нём был ты", digit: 7 },
+  { text: "С тобой даже в мороз тепло, спасибо, что согреваешь, ахаха)", digit: 4 },
+  { text: "Я люблю тебя", digit: 7 }
+];
+
+let current = 0;
+let collected = [];
+
+function start() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('card').classList.remove('hidden');
+  showItem();
+}
+
+function showItem() {
+  const item = items[current];
+  document.getElementById('phrase').textContent = item.text;
+  document.getElementById('digit').textContent = item.digit;
+}
+
+function next() {
+  collected.push(items[current].digit);
+  current++;
+  if (current < items.length) {
+    showItem();
+  } else {
+    showFinal();
+  }
+}
+
+function showFinal() {
+  const code = collected.join('');
+  document.getElementById('card').innerHTML = `
+    <p>Ты собрал наш код:</p>
+    <div class="code">${code}</div>
+    <p>Введи его на сайте с поздравлением:</p>
+    <a class="btn" href="https://m7jjg266mt-commits.github.io/lovely-/">Перейти к финалу →</a>
+  `;
+}
+</script>
+
+</body>
+</html>(1); opacity: box-shadow: 0 6px 20px rgba(58,143,183,0.5);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(58,143,183,0.7); }
+.code {
+    font-size: 46px;
+    font-weight: bold;
+    letter-spacing: 10px;
+    color: #eaf9ff;
+    margin: 22px 0;
+    text-shadow: 0 0 30px rgba(160,230,255,0.9);
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="globe" id="startScreen" onclick="start()">
+  <h2>Нажми на снежок ❄️</h2>
+</div>
+
+<div class="card hidden" id="card">
+  <div class="phrase" id="phrase"></div>
+  <div class="digit" id="digit"></div>
+  <button class="btn" id="nextBtn" onclick="next()">Дальше</button>
+</div>
+
+<script>
+const items = [
+  { text: "Ты для меня лучик солнышка, даже в холодную зиму", digit: 4 },
+  { text: "Этот год я запомню надолго, потому что в нём был ты", digit: 7 },
+  { text: "С тобой даже в мороз тепло, спасибо, что согреваешь, ахаха)", digit: 4 },
+  { text: "Я люблю тебя", digit: 7 }
+];
+
+let current = 0;
+let collected = [];
+
+function start() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('card').classList.remove('hidden');
+  showItem();
+}
+
+function showItem() {
+  const item = items[current];
+  document.getElementById('phrase').textContent = item.text;
+  document.getElementById('digit').textContent = item.digit;
+}
+
+function next() {
+  collected.push(items[current].digit);
+  current++;
+  if (current < items.length) {
+    showItem();
+  } else {
+    showFinal();
+  }
+}
+
+function showFinal() {
+  const code = collected.join('');
+  document.getElementById('card').innerHTML = `
+    <p>Ты собрал наш код:</p>
+    <div class="code">${code}</div>
+    <p>Введи его на сайте с поздравлением:</p>
+    <a class="btn" href="https://m7jjg266mt-commits.github.io/lovely-/">Перейти к финалу →</a>
+  `;
+}
+</script>
+
+</body>
+</html>
+  }
+  .btn {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 14px 30px;
+    background: linear-gradient(135deg, #7cc6e0, #3a8fb7);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.25s;
